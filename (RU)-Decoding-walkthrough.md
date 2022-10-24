@@ -90,7 +90,7 @@ func (e UpdatesEnum) CRC() uint32 { return uint32(e) }
 func (_ UpdatesEnum) _Updates()   {}
 ```
 
-Ok,мы объявили все типы, все конструкторы, как же нам теперь получить интерфейс из ответа?
+Ok, мы объявили все типы, все конструкторы, как же нам теперь получить интерфейс из ответа?
 
 Мы могли бы так же сделать декодер примерно такого формата:
 
@@ -110,6 +110,31 @@ tl.Unmarshal(data, NewUpdatesByCRC).(Update) // Wtf??? 😨
 ```
 
 Так что это выглядит некрасиво.
+
+### Как же все таки это работает? 
+
+Для этого есть тип `AnyConstructor`
+
+`AnyConstructor[T]` это одно из решений, как можно ограничить набор возможных значений, даже не применяя регистр или что-то подобное. Мы просто можем передать тип вместе с конструктором! (Thank you, generics🤗)
+
+```go
+func UseIt(u Update) {
+    ...
+}
+
+
+obj := &tl.AnyConstructor[Update]{
+    Constructor: NewUpdatesByCRC,
+}
+
+tl.Unmarshal(data, obj) // Yeah, that's better 😉
+
+// Yaaay! Guaranteed to be Update, if tl message is incorrect, unmarshaler reports it, not golang! 
+UseIt(obj.Result)
+```
+
+[![Run in playground](https://t.ly/SGyz)](https://go.dev/play/p/VTzaGuxoo-n)
+
 
 # работа с объявленными методами
 
